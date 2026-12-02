@@ -776,6 +776,301 @@ which is the spectrum of $x(t) \, = \, \Pi(t)$, the unit rectangular pulse (see 
 
 
 \newpage
+\section{Numerical Computation: DFT}
+
+Now we are ready to tackle the topic of how we can compute the sepctrum, CTFT using DFT.\\
+
+\underline{Important Point:} DFT, although it stands for Discrete Fourier Transform, it just some algorithm to compute CTFT using sample of signal $x(t)$, we don't have a transformation from time to frequency domain. These transformation are juste made by DTFT and CTFT.
+
+\subsection{Recap about main results}
+
+Before starting the derivation, we make a quick recap about the main results derived in sections before.
+
+
+\subsubsection*{Impulse time sampling (\ref{Sec:Sampling:Sampling_Continuous_Time_Signals})}
+
+\begin{itemize}
+	
+\item We have continous time signal $x(t)$, with its CTFT is $X(F)$.
+	
+\item \underline{Assumption taken:} $X(F)$ is bandlimited $\leftrightarrow X(F) \, = \, 0$ for $|F| \, > \, B$
+	
+\item Sampling $x(t)$ at rate $F_s$, gives $x_s(t)$ and $X_s(F)$:
+
+\begin{align}
+x_s(t) \, &=  x(t) \, \delta_{T_s}(t) \\ 
+		 &= \, x(t) \, \times \, \displaystyle\sum_{n \, = \, -\infty}^{\infty} \delta(t \, - \, n \, T_s) \\
+X_s(F) \, &= F_s \,  \sum_{k \, = \, -\infty}^{\infty} X(F \, - \, k \, F_s)
+\end{align} 
+ 
+\item Intuition: sampling a continous time signal $x(t)$ replicate the spectrum, with a period equal to $F_s$. 
+ 
+\end{itemize}	 
+
+\newpage
+\subsubsection{Spectral Sampling (\ref{Sec:Sampling:Sepctral_Sampling})}
+
+\begin{itemize}
+
+\item We have \tbi{time limited} signal $x(t)$ with a  duration $\tau$. Let's call it $x_{\tau}(t)$
+
+	\begin{itemize}
+	\item $\tau = \, T_2 \, - \, T_1$, where $T_2 \, > \, T_1$
+	
+	\item $x_{\tau}(t) \, = \, 0$ outisde the interval $[T_1 \, , \, T_2]$
+	
+	\item Its spectrum is $X_{\tau}(F)$: since $x_{\tau}(t)$ is a timelimited, the spectrum is  \tbi{nonbandlimited}
+	\end{itemize}
+
+\item Replicating $x_{\tau}(t)$ with a period of $T_0$, such that $T_0 \geq \tau$ gives the signal $x_{tau, T_0}(t)$ (which is a periodic signal) and its \tbi{line spectrum} $X_{\tau,T_0}(F_k)$:
+
+\begin{align}
+x_{\tau,T_0}(t) \, &= \, \sum_{m \, = \, -\infty}^{\infty} x(t \, - \, m \, T_0)\\
+X_{\tau,T_0}(F_k) \, &= \, \frac{1}{T_0} \, X(k \, F_0) \, = \, F_0 \, X(k \, F_0)
+\end{align}
+
+\item Intuition: replicating a time signal, that is transform it into a periodic signal, with period $T_0$, give us a line spectrum where each line (sample) is taken from the initial continous spectrum $X_{\tau}(F)$
+
+	\begin{itemize}
+	\item That's why we use the index $k$ ($X_{\tau,T_0}(F_k)$), becuase the spectrum of $X_{\tau,T_0}$ is computed at an \tbi{frequency index} $F_k \, = \, k \, F_0$
+	
+	\item $F_0 \, = \, \displaystyle\frac{1}{T_0}$, and $T_0 \,  \geq \, \tau$ 
+	\end{itemize}
+
+\end{itemize}
+
+\newpage
+\subsection{Numer of Samples}
+
+\underline{Source:} section 5.2 in \cite{signal_processing_Lathi}, Eq. (5.16) and Fig. 5.14.\\
+
+We combine the two operations of the recap: the time limited signal $x(t)$ is \tbi{sampled} every $T_s$ seconds, then the sampled signal is \tbi{repeated} every $T_0$ seconds. As a consequence:
+
+\begin{itemize}
+
+\item In time: the signal is a sequence of samples spaced by $T_s$, repeating with period $T_0$ (Fig. 5.14e in \cite{signal_processing_Lathi})
+
+\item In frequency: the spectrum is \tbi{sampled} every $F_0 \, = \, \displaystyle\frac{1}{T_0}$ (because of the repetition in time), and \tbi{repeated} every $F_s \, = \, \displaystyle\frac{1}{T_s}$ (because of the sampling in time) (Fig. 5.14f in \cite{signal_processing_Lathi})
+
+\end{itemize}
+
+We define:
+
+\[
+\begin{cases}
+N_0: & \text{number of samples of the signal in one period } T_0 \\
+N_0^{'}: & \text{number of samples of the spectrum in one period } F_s
+\end{cases}
+\]
+
+\subsubsection*{Time domain: $N_0$}
+
+The samples are taken every $T_s$ seconds, so the number of samples is proportional to the duration. Using the rule of three (proportion):
+
+\begin{table}[!h]
+\centering
+\begin{tabular}{|c|c|} \hline
+Number of samples & Duration (s) \\ \hline
+$1$ & $T_s$ \\ \hline
+$N_0$ & $T_0$ \\ \hline
+\end{tabular}
+\caption{Rule of three: number of samples in time domain}
+\label{Tb:Sampling:rule_of_three_time}
+\end{table}
+
+\begin{equation}
+N_0 \, \times \, T_s \, = \, 1 \, \times \, T_0 \qquad \Longrightarrow \qquad N_0 \, = \, \frac{T_0}{T_s}
+\label{Eq:Sampling:N0}
+\end{equation}
+
+\subsubsection*{Frequency domain: $N_0^{'}$}
+
+The spectrum is sampled every $F_0$ Hz, and one period of the spectrum is $F_s$ Hz wide:
+
+\begin{table}[!h]
+\centering
+\begin{tabular}{|c|c|} \hline
+Number of samples & Bandwidth (Hz) \\ \hline
+$1$ & $F_0$ \\ \hline
+$N_0^{'}$ & $F_s$ \\ \hline
+\end{tabular}
+\caption{Rule of three: number of samples in frequency domain}
+\label{Tb:Sampling:rule_of_three_freq}
+\end{table}
+
+\begin{equation}
+N_0^{'} \, \times \, F_0 \, = \, 1 \, \times \, F_s \qquad \Longrightarrow \qquad N_0^{'} \, = \, \frac{F_s}{F_0}
+\label{Eq:Sampling:N0_prime}
+\end{equation}
+
+\subsubsection*{Equality of $N_0$ and $N_0^{'}$ (Eq. (5.16c) in \cite{signal_processing_Lathi})}
+
+Since $F_s \, = \, \displaystyle\frac{1}{T_s}$ and $F_0 \, = \, \displaystyle\frac{1}{T_0}$:
+
+\begin{equation}
+\boxed{
+N_0^{'} \, = \, \frac{F_s}{F_0} \, = \, \frac{1/T_s}{1/T_0} \, = \, \frac{T_0}{T_s} \, = \, N_0 \, = \, T_0 \, F_s
+}
+\label{Eq:Sampling:N0_equal_N0_prime}
+\end{equation}
+
+The number of samples in one period is the \tbi{same} in time and in frequency: this is why the DFT maps $N_0$ samples of the signal to $N_0$ samples of the spectrum.
+
+\begin{itemize}
+
+\item \underline{Counting the samples:} in one period $[0 \, , \, T_0)$, the samples are at $t \, = \, 0, \, T_s, \, 2T_s, \, \cdots, \, (N_0 \, - \, 1) \, T_s$, that is $N_0$ samples. The sample at $t \, = \, T_0$ is the first sample of the next period, so it is not counted: this is why $N_0 \, = \, \frac{T_0}{T_s}$ and not $\frac{T_0}{T_s} \, + \, 1$. The same holds in frequency. This is also why the sums in the DFT run from $0$ to $N_0 \, - \, 1$
+
+\item \underline{Link with the spectral sampling theorem:} \autoref{Eq:Sampling:spectral_sampling_condition} gives a spectral sampling rate $R \, = \, \frac{1}{F_0} \, = \, T_0$ samples/Hz. Over one period $F_s$ of the spectrum: $N_0^{'} \, = \, R \, \times \, F_s \, = \, T_0 \, F_s$, the same result in the form ``rate $\times$ width''
+
+\item \underline{Practical note:} $N_0$ must be an integer, so $T_0$ must be an integer multiple of $T_s$. In practice we choose $N_0$, and set $T_0 \, = \, N_0 \, T_s$
+
+\end{itemize}
+
+
+\newpage
+\subsection{DFT Derivation}
+
+\underline{Source:} section 5.5 in \cite{signal_processing_Lathi},  with the notation of this report ($T \, \rightarrow \, T_s$, $f(kT) \, \rightarrow \, x(nT_s)$, $F(\omega) \, \rightarrow \, X(F)$ with $\omega \, = \, 2 \pi F$).\\
+
+\underline{Assumption:} $x(t)$ is time limited to $[0 \, , \, \tau]$ (i.e. $T_1 \, = \, 0$ and $T_2 \, = \, \tau$), with $\tau \, \leq \, T_0 \, = \, N_0 \, T_s$. So all the nonzero samples of $x(t)$ are among $x(0), \, x(T_s), \, \cdots, \, x\big((N_0 \, - \, 1) \, T_s\big)$.
+
+\subsubsection*{Step 1: The sampled signal (Eq. (5.19) in \cite{signal_processing_Lathi})}
+
+The sampled signal $x_s(t)$ (Fig. 5.14c in \cite{signal_processing_Lathi}) can be expressed as:
+
+\begin{equation}
+x_s(t) \, = \, \sum_{n \, = \, 0}^{N_0 \, - \, 1} x(n \, T_s) \, \delta(t \, - \, n \, T_s)
+\label{Eq:Sampling:DFT_sampled_signal}
+\end{equation}
+
+This is \autoref{Eq:Sampling:sampled_signal_x4} where only the $N_0$ samples in $[0 \, , \, T_0)$ are kept, since the others are zero.
+
+\subsubsection*{Step 2: Fourier transform of a shifted impulse}
+
+Using the sifting property:
+
+\begin{equation}
+\mathcal{F}\{\delta(t \, - \, n \, T_s)\} \, = \, \int_{-\infty}^{\infty} \delta(t \, - \, n \, T_s) \, e^{-j 2 \pi F t} \, dt \, = \, e^{-j 2 \pi F n T_s}
+\label{Eq:Sampling:DFT_shifted_impulse}
+\end{equation}
+
+i.e. $\delta(t \, - \, n \, T_s) \, \longleftrightarrow \, e^{-j 2 \pi F n T_s}$.
+
+\subsubsection*{Step 3: Spectrum of the sampled signal (Eq. (5.20) in \cite{signal_processing_Lathi})}
+
+Taking the Fourier transform of \autoref{Eq:Sampling:DFT_sampled_signal} term by term (linearity), and using \autoref{Eq:Sampling:DFT_shifted_impulse}:
+
+\begin{equation}
+X_s(F) \, = \, \sum_{n \, = \, 0}^{N_0 \, - \, 1} x(n \, T_s) \, e^{-j 2 \pi F n T_s}
+\label{Eq:Sampling:DFT_sampled_spectrum}
+\end{equation}
+
+\subsubsection*{Step 4: Relation between $X_s(F)$ and $X(F)$}
+
+From the impulse sampling result \autoref{Eq:Sampling:sampled_spectrum}, the spectrum of the sampled signal is:
+
+\begin{equation}
+X_s(F) \, = \, \frac{1}{T_s} \sum_{k \, = \, -\infty}^{\infty} X(F \, - \, k \, F_s)
+\end{equation}
+
+Over the interval $|F| \, \leq \, \frac{F_s}{2}$, and \tbi{assuming negligible aliasing} (the copies $k \, \neq \, 0$ do not overlap with the central copy), only the term $k \, = \, 0$ remains:
+
+\begin{equation}
+X_s(F) \, = \, \frac{1}{T_s} \, X(F) \qquad |F| \, \leq \, \frac{F_s}{2}
+\end{equation}
+
+Hence:
+
+\begin{equation}
+\boxed{
+X(F) \, = \, T_s \, X_s(F) \, = \, T_s \sum_{n \, = \, 0}^{N_0 \, - \, 1} x(n \, T_s) \, e^{-j 2 \pi F n T_s} \qquad |F| \, \leq \, \frac{F_s}{2}
+}
+\label{Eq:Sampling:DFT_X_from_samples}
+\end{equation}
+
+
+\subsubsection*{Step 5: Replicating the sampled signal $x_s(t)$}
+
+\autoref{Eq:Sampling:DFT_X_from_samples} gives $X(F)$ for \tbi{every} $F$ in $|F| \, \leq \, \frac{F_s}{2}$, but a computer can only compute a finite number of values. So we also \tbi{sample the spectrum}. From the spectral sampling theorem, this is the same as \tbi{replicating} $x_s(t)$ with period $T_0 \, = \, N_0 \, T_s$ (Fig. 5.14e in \cite{signal_processing_Lathi}): the spectrum becomes a line spectrum, with lines at $F_k \, = \, k \, F_0$. We take the samples:
+
+\begin{equation}
+F \, = \, F_k \, = \, k \, F_0 \qquad F_0 \, = \, \frac{1}{T_0} \, = \, \frac{1}{N_0 \, T_s}
+\label{Eq:Sampling:DFT_freq_samples}
+\end{equation}
+
+\subsubsection*{Step 6: Evaluating $X(F)$ at $F \, = \, k F_0$ (Eq. (5.21) in \cite{signal_processing_Lathi})}
+
+Substituting $F \, = \, k F_0$ in \autoref{Eq:Sampling:DFT_X_from_samples}:
+
+\begin{equation}
+X(k \, F_0) \, = \, T_s \sum_{n \, = \, 0}^{N_0 \, - \, 1} x(n \, T_s) \, e^{-j 2 \pi \, k \, F_0 \, n \, T_s}
+\label{Eq:Sampling:DFT_X_at_kF0}
+\end{equation}
+
+The product $F_0 \, T_s$ in the exponent only depends on $N_0$ (\autoref{Eq:Sampling:N0}):
+
+\begin{equation}
+F_0 \, T_s \, = \, \frac{T_s}{T_0} \, = \, \frac{1}{N_0}
+\qquad \Longrightarrow \qquad
+2 \pi \, k \, F_0 \, n \, T_s \, = \, \frac{2 \pi}{N_0} \, k \, n \, = \, \Omega_0 \, k \, n
+\qquad \Omega_0 \, = \, \frac{2 \pi}{N_0}
+\label{Eq:Sampling:DFT_Omega0}
+\end{equation}
+
+(Eq. (5.22) in \cite{signal_processing_Lathi}: $\Omega_0 \, = \, \omega_0 T \, = \, 2 \pi \mathcal{F}_0 T \, = \, \frac{2\pi}{N_0}$.) Hence:
+
+\begin{equation}
+X(k \, F_0) \, = \, \sum_{n \, = \, 0}^{N_0 \, - \, 1} \underbrace{T_s \, x(n \, T_s)}_{x_n} \, e^{-j \, k \, \Omega_0 \, n}
+\label{Eq:Sampling:DFT_X_at_kF0_Omega}
+\end{equation}
+
+\subsubsection*{Step 7: Definition of the DFT (Eq. (5.17) and (5.18a) in \cite{signal_processing_Lathi})}
+
+We define the two sequences (in \cite{signal_processing_Lathi}: $f_k$ and $F_r$):
+
+\begin{equation}
+\begin{cases}
+x_n \, = \, T_s \, x(n \, T_s) \, = \, \displaystyle\frac{T_0}{N_0} \, x(n \, T_s) & n \, = \, 0, \, 1, \, \cdots, \, N_0 \, - \, 1 \\[2ex]
+X_k \, = \, X(k \, F_0) & k \, = \, 0, \, 1, \, \cdots, \, N_0 \, - \, 1
+\end{cases}
+\label{Eq:Sampling:DFT_sequences}
+\end{equation}
+
+Then \autoref{Eq:Sampling:DFT_X_at_kF0_Omega} becomes the \tbi{DFT}:
+
+\begin{equation}
+\boxed{
+X_k \, = \, \sum_{n \, = \, 0}^{N_0 \, - \, 1} x_n \, e^{-j \, k \, \Omega_0 \, n} \, = \, \sum_{n \, = \, 0}^{N_0 \, - \, 1} x_n \, e^{-j \frac{2 \pi}{N_0} k \, n}
+}
+\label{Eq:Sampling:DFT}
+\end{equation}
+
+\underline{Range of $k$:} \autoref{Eq:Sampling:DFT_X_from_samples} holds for $|F| \, \leq \, \frac{F_s}{2}$, i.e. $|k| \, \leq \, \frac{N_0}{2}$ (since $\frac{F_s}{2 F_0} \, = \, \frac{N_0}{2}$). But $e^{-j \frac{2 \pi}{N_0} (k \, + \, N_0) n} \, = \, e^{-j \frac{2 \pi}{N_0} k n}$, so $X_k$ is periodic with period $N_0$, and the negative indices $k \, = \, -1, \, -2, \, \cdots$ are the same as $k \, = \, N_0 \, - \, 1, \, N_0 \, - \, 2, \, \cdots$. That is why $k$ runs from $0$ to $N_0 \, - \, 1$: the upper half of the indices are the negative frequencies.
+
+\subsubsection*{Where did the scaling factors $T_s$ and $F_0$ go?}
+
+The scaling factors do not vanish. One is \tbi{absorbed} in a definition, the other is \tbi{never introduced}:
+
+\begin{itemize}
+
+\item \tbi{$T_s$ is absorbed in $x_n$:} \autoref{Eq:Sampling:DFT_X_at_kF0} still contains $T_s$. \cite{signal_processing_Lathi} hides it in the definition $x_n \, = \, T_s \, x(n T_s)$ (Eq. (5.17a): $f_k \, = \, T f(kT)$). If we work with the raw samples $x(nT_s)$, the factor stays explicit: $X(kF_0) \, = \, T_s \times \text{DFT}\{x(nT_s)\}$. This is why, in MATLAB, \texttt{Ts*fft(x)} approximates the CTFT samples
+
+\item \tbi{$F_0$ is never introduced:} the factor $F_0$ in \autoref{Eq:Sampling:spectral_ck_samples} (recap: $X_{\tau,T_0}(F_k) \, = \, F_0 \, X(k F_0)$) is the \tbi{weight of the lines} of the line spectrum, i.e. the Fourier series coefficient of the periodic signal. The DFT does not compute these weights: $X_k$ is defined as the \tbi{value} of the continuous spectrum at $F \, = \, kF_0$, $X_k \, = \, X(kF_0)$, obtained by evaluating \autoref{Eq:Sampling:DFT_X_from_samples} at $F \, = \, kF_0$. Replication is only the \tbi{justification} for computing $X(F)$ at the points $kF_0$ only: it says that these samples are enough to describe $X(F)$ (spectral sampling theorem, $T_0 \, \geq \, \tau$)
+
+\item If instead we wanted the line weights of the replicated sampled signal $x_{s,T_0}(t)$, \autoref{Eq:Sampling:spectral_ck_samples} applied to $x_s(t)$ gives:
+
+\begin{equation}
+c_k \, = \, F_0 \, X_s(k F_0) \, = \, \frac{F_0}{T_s} \, X(k F_0) \, = \, \frac{1}{T_0 \, T_s} \, X_k
+\end{equation}
+
+	so the line weights and the DFT differ only by the constant $\frac{1}{T_0 T_s}$, which carries no information. The DFT keeps $X_k \, = \, X(kF_0)$, since this is the quantity we want: the samples of the CTFT
+
+\end{itemize}
+
+\underline{Numerical check:} for $x(t) \, = \, \sin^2(\pi t)$ on $[0 \, , \, 1]$, $T_0 \, = \, 2$ s, $N_0 \, = \, 64$: $X(0) \, = \, 0.5$, $X(F_0) \, = \, -0.4244j$, $X(-2F_0) \, = \, -0.25$, and \texttt{fft(Ts*x)} gives the same values at $k \, = \, 0, \, 1, \, N_0 \, - \, 2$ (error $< 10^{-6}$).
+
+
+\newpage
 \section{Other Practical Considerations}
 
 In this section we look to more sophisticated points related to sampling, like the fact that in \tbi{real world signals}, they are always time limited, and the implication of this time limitation on sampling. Also we deals with several \tbi{application to sampling} like pulse modulation,$\cdots$.
