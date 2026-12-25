@@ -94,26 +94,154 @@ X_{\delta}(F) \, &=& \, \displaystyle\frac{1}{T_s} \displaystyle\sum\limits_{k \
     
 \end{itemize}
 
-\autoref{Eq:DTFT-CTFT-Relation} states that DTFT and CTFT of a sampled signal are the same, and if we want to retrieve the CTFT of $x(t)$, we need to multiply by $T_s$
-
-\todo{DTFT-CTFT Relation}: \textit{to insert a figure for \autoref{Eq:DTFT-CTFT-Relation}}.
+\autoref{Eq:DTFT-CTFT-Relation} states that DTFT and CTFT of a sampled signal are the same, and if we want to retrieve the CTFT of $x(t)$, we need to multiply by $T_s$.\\
 
 
+\uti{DTFT-CTFT Relation:} \todo{DTFT-CTFT Relation}
+
+\begin{itemize}
+
+\item \textit{to insert a figure for \autoref{Eq:DTFT-CTFT-Relation}}.
+
+\end{itemize}
+
+
+
+\newpage
 \subsection{Fourier Transform Table}
+
+\underline{Source:} section 4.2 in \cite{signal_processing_Lathi}.\\
+
+Before giving the transform pairs in \autoref{Tb:Fourier_Processing:CTFT_Table}, we define the 3 functions used in it: gate, triangle and sinc.
+
+\begin{itemize}
+
+\item \tbi{Unit gate function} $\text{rect}(x)$, also written $\Pi(x)$: pulse of unit height and unit width, centered at the origin
+
+\begin{equation}
+\Pi(x) \, = \, \text{rect}(x) \, = \, 
+\begin{cases}
+1 & |x| \, < \, \frac{1}{2} \\
+\frac{1}{2} & |x| \, = \, \frac{1}{2} \\
+0 & |x| \, > \, \frac{1}{2}
+\end{cases}
+\label{Eq:Fourier_Processing:unit_gate}
+\end{equation}
+
+As a function of $t$ and $\tau$, we replace $x$ by $\displaystyle\frac{t}{\tau}$ (with $\tau \, > \, 0$), so $|x| \, < \, \frac{1}{2}$ becomes $|t| \, < \, \frac{\tau}{2}$:
+
+\begin{equation}
+\Pi\left( \, \displaystyle\frac{t}{\tau} \, \right) \, = \, \text{rect}\left( \, \displaystyle\frac{t}{\tau} \, \right) \, = \, 
+\begin{cases}
+1 & |t| \, < \, \frac{\tau}{2} \\
+\frac{1}{2} & |t| \, = \, \frac{\tau}{2} \\
+0 & |t| \, > \, \frac{\tau}{2}
+\end{cases}
+\label{Eq:Fourier_Processing:gate_tau}
+\end{equation}
+
+	\begin{itemize}
+	\item $\text{rect}\left( \, \displaystyle\frac{t}{\tau} \, \right)$ is the same pulse expanded by $\tau$: the denominator $\tau$ is the \tbi{width of the pulse}, which goes from $-\displaystyle\frac{\tau}{2}$ to $\displaystyle\frac{\tau}{2}$. The height stays 1
+	
+	\item At the edges the value is $\displaystyle\frac{1}{2}$, because the inverse Fourier transform converges to the mean of the 2 values at a discontinuity
+	\end{itemize}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width = 0.9\textwidth]{Figures/Sim_Fourier_Transform/basic_rect}
+\caption{Gate function: (a) unit gate, (b) gate of width $\tau$}
+\label{fig:Sim_Fourier_Transform:basic_rect}
+\end{figure}
+
+\newpage
+\item \tbi{Interpolation (sinc) function}: sine over argument
+
+\begin{equation}
+\text{sinc}(x) \, = \, \displaystyle\frac{\text{sin}(x)}{x}
+\label{Eq:Fourier_Processing:sinc}
+\end{equation}
+
+As a function of $t$ and $\tau$:
+
+\begin{equation}
+\text{sinc}\left( \, \displaystyle\frac{t}{\tau} \, \right) \, = \, \displaystyle\frac{\text{sin}\left( \, t / \tau \, \right)}{t / \tau} \, = \, \displaystyle\frac{\tau}{t} \, \text{sin}\left( \, \displaystyle\frac{t}{\tau} \, \right)
+\label{Eq:Fourier_Processing:sinc_tau}
+\end{equation}
+
+	\begin{itemize}
+	\item Even function, with $\text{sinc}(0) \, = \, 1$ (L'H\^opital's rule)
+	
+	\item It is zero when $\text{sin}(x) \, = \, 0$, except at $x \, = \, 0$: $x \, = \, \pm \pi, \, \pm 2 \pi, \, \pm 3 \pi, \dots$ For $\text{sinc}\left( \, \displaystyle\frac{t}{\tau} \, \right)$ the zeros are at $t \, = \, \pm \pi \tau, \, \pm 2 \pi \tau, \dots$: unlike the gate and the triangle, here $\tau$ is not the width of the pulse
+	
+	\item It is the product of $\text{sin}(x)$ (period $2 \pi$) and $\displaystyle\frac{1}{x}$, so the oscillations are damped as $\displaystyle\frac{1}{x}$
+	
+	\item To find the zeros of a scaled sinc, we set its argument equal to $\pm n \pi$. For $\text{sinc}(\pi \, F \, \tau)$: $\pi \, F \, \tau \, = \, \pm n \pi \rightarrow F \, = \, \pm \displaystyle\frac{n}{\tau}$, so the $\mathrm{1}^\mathrm{st}$ zero is at $\displaystyle\frac{1}{\tau}$ Hz: a \tbi{wider gate in time gives a narrower sinc in frequency}
+	
+	\item \underline{Note:} some authors, and also MATLAB and NumPy, define $\text{sinc}(x) \, = \, \displaystyle\frac{\text{sin}(\pi x)}{\pi x}$, with zeros at $x \, = \, \pm 1, \, \pm 2, \dots$ In code, $\text{sinc}(\pi \, F \, \tau)$ of \autoref{Eq:Fourier_Processing:sinc} is then written \verb|sinc(F*tau)|
+	\end{itemize}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width = 0.9\textwidth]{Figures/Sim_Fourier_Transform/basic_sinc}
+\caption{Sinc function: (a) $\text{sinc}(x)$ with its envelope, (b) $\text{sinc}(\pi \, F \, \tau)$}
+\label{fig:Sim_Fourier_Transform:basic_sinc}
+\end{figure}
+
+
+\newpage
+\item \tbi{Unit triangle function} $\Delta(x)$: triangular pulse of unit height and unit width, centered at the origin
+
+\begin{equation}
+\Delta(x) \, = \, 
+\begin{cases}
+1 \, - \, 2 \, |x| & |x| \, < \, \frac{1}{2} \\
+0 & |x| \, \geq \, \frac{1}{2}
+\end{cases}
+\label{Eq:Fourier_Processing:unit_triangle}
+\end{equation}
+
+As a function of $t$ and $\tau$:
+
+\begin{equation}
+\Delta\left( \, \displaystyle\frac{t}{\tau} \, \right) \, = \, 
+\begin{cases}
+1 \, - \, \displaystyle\frac{2 \, |t|}{\tau} & |t| \, < \, \frac{\tau}{2} \\
+0 & |t| \, \geq \, \frac{\tau}{2}
+\end{cases}
+\label{Eq:Fourier_Processing:triangle_tau}
+\end{equation}
+
+	\begin{itemize}
+	\item As for the gate, in $\Delta\left( \, \displaystyle\frac{t}{\tau} \, \right)$ the denominator $\tau$ is the \tbi{total width} of the pulse: it starts at $-\displaystyle\frac{\tau}{2}$, reaches 1 at $t \, = \, 0$ and goes back to 0 at $\displaystyle\frac{\tau}{2}$
+	\end{itemize}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width = 0.9\textwidth]{Figures/Sim_Fourier_Transform/basic_triangle}
+\caption{Triangle function: (a) unit triangle, (b) triangle of width $\tau$}
+\label{fig:Sim_Fourier_Transform:basic_triangle}
+\end{figure}
+
+
+\end{itemize}
+
+Now table of some classical CTFT pairs, shown in \autoref{Tb:Fourier_Processing:CTFT_Table}.
 
 \begin{table}[!h]
 	\centering
 \begin{tabular}{|c|c|} \hline
 $x(t)$  & $X(F)$ \\ \hline 
-$\Pi\displaystyle \left( \, \frac{t}{\tau} \,\right)$ & $\text{sinc} (\pi \, F \, \tau)$ \\ \hline
+$\Pi\displaystyle \left( \, \frac{t}{\tau} \,\right)$ & $\tau \, \text{sinc} (\pi \, F \, \tau)$ \\ \hline
 $2\, B \, \text{sinc}(2 \pi \, B \, t)$ & $\Pi\displaystyle \left( \, \frac{F}{2 \, B} \,\right) $\\ \hline
 $\Delta\displaystyle \left( \, \frac{t}{\tau} \,\right)$ & $ \displaystyle\frac{\tau}{2} \, \text{sinc}^2 \left( \displaystyle\frac{\pi \, F \, \tau}{2}   \right)$ \\ \hline
-$ B \, \text{sinc}(\pi \, B \, t)$ & $\Delta\displaystyle \left( \, \frac{F}{2 \, B} \,\right) $\\ \hline
+$ B \, \text{sinc}^2(\pi \, B \, t)$ & $\Delta\displaystyle \left( \, \frac{F}{2 \, B} \,\right) $\\ \hline
  $\displaystyle\sum_{n \, = \, - \infty}^\infty \delta(t \, - \, n \, T_0)$ & $ f_0 \, \displaystyle\sum_{n \, = \, - \infty}^\infty \delta(F \, - \, n \, f_0)$ \\ \hline
 \end{tabular}
 \caption{CTFT Transform Pair}
 \label{Tb:Fourier_Processing:CTFT_Table}
 \end{table} 
+
+
 
 \newpage
 \section{Analog Signal}
@@ -257,7 +385,7 @@ As a \tbi{summary} we have:
 
 Now we turn attention to the usage of \verb|fft| command to compute the spectrum.\\
 
-In \autoref{fig:Sim_Fourier_Transform:sinc2_B_10Hz_Fs_30Hz}, we have the result of $x(t) \, = \, B \, \text{sinc}(\pi \, B \, t) \leftrightarrow \, \Delta\displaystyle \left( \, \frac{F}{2 \, B} \,\right) $
+In \autoref{fig:Sim_Fourier_Transform:sinc2_B_10Hz_Fs_30Hz}, we have the result of $x(t) \, = \, B \, \text{sinc}^2(\pi \, B \, t) \leftrightarrow \, \Delta\displaystyle \left( \, \frac{F}{2 \, B} \,\right) $
 
 \begin{figure}[h]
 \centering
