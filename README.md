@@ -5,7 +5,7 @@
 - [Digital Signal Processing](#digital-signal-processing)
   - [Table of Contents](#table-of-contents)
   - [Repo Description](#repo-description)
-  - [Tools Used](#tools-used)
+  - [Tools Used and Setup](#tools-used-and-setup)
     - [Some MATLAB system info command](#some-matlab-system-info-command)
     - [Updating MATLAB License](#updating-matlab-license)
     - [creating symlink](#creating-symlink)
@@ -26,7 +26,7 @@ In general, it can be viewed in 2 parts:
 1. Time and Frequency domain operations: convolution, correlration, Fourier Trasnform (and frequency analysis),Z-transform
 2. System Operation: Mainly filtering: FIR and IIR.
 
-## Tools Used
+## Tools Used and Setup
 
 - `MATLAB` is the main tool.
 
